@@ -8,13 +8,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>LLMAN DAILY · 私人研究日报</title>
 <link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/assets/style.css?v=2">
+<link rel="stylesheet" href="/assets/style.css?v=3">
 <script defer src="/assets/terrain.js"></script>
-<script defer src="/assets/reader.js?v=2"></script>
+<script defer src="/assets/reader.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap bar"><a href="#" class="brand"><img src="/assets/mark.svg" alt="">LLMAN <span>DAILY</span></a>
-<nav hidden id="nav"><button data-view="latest">最新一期</button><button data-view="archive">历史归档</button><button data-view="saved">我的收藏</button></nav>
+<nav hidden id="nav"><button data-view="latest">最新一期</button><button data-view="discover">开源发现</button><button data-view="archive">历史归档</button><button data-view="saved">我的收藏</button></nav>
 <div class="actions"><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button><button id="lock" aria-label="锁定并忘记此设备" title="锁定并忘记此设备" hidden></button><span id="seal">私人阅览</span></div></div></header>
 <main class="wrap">
 <div id="edition" hidden></div>
@@ -35,9 +35,11 @@
 <div class="north" aria-hidden="true">N<br>▲</div>
 <figcaption><span id="desc" aria-live="polite">分层跨越 · 交点不连通</span><small>FIG. 01　/　合成示意</small></figcaption></figure>
 </section>
+<section id="board" hidden></section>
 <section id="shelf" hidden>
 <div class="heading"><h2 id="title"></h2><label class="search"><span id="glass"></span><input type="search" id="query" placeholder="搜索全部往期" aria-label="搜索全部往期"></label></div>
 <div class="strip" id="strip"></div>
+<div id="types"></div>
 <div class="tabs" id="tags" aria-label="组合筛选"></div>
 <div class="results"><span id="count" role="status"></span><button id="clear" hidden>清空筛选 ×</button></div>
 <div id="feed"></div></section>
