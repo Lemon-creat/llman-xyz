@@ -1,35 +1,45 @@
 <!doctype html>
-  <html lang="zh-CN">
-  <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>llman.xyz</title>
-  <style>
-  * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: #202b28; background: #f2f0e8; font-family: system-ui, sans-serif; }
-.page { min-height: 100vh; max-width: 1440px; margin: auto; padding: 28px clamp(24px, 6vw, 88px); display: flex; flex-direction: column; }
-header, footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 13px; letter-spacing: .08em; }
-header { padding-bottom: 24px; border-bottom: 1px solid #bfc9bd; }
-.brand { font-weight: 700; font-size: 18px; letter-spacing: -.03em; }
-.tag { color: #57705f; }
-main { flex: 1; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 40px; padding: 80px 0; }
-.eyebrow { color: #5f7f66; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
-h1 { font-size: clamp(54px, 9vw, 132px); line-height: .95; letter-spacing: -.07em; margin: 28px 0; font-weight: 600; }
-p { color: #617067; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.8; margin: 0; }
-.art { aspect-ratio: 1; max-width: 440px; width: 100%; justify-self: end; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d7e4c8 0, #a8c4a3 38%, #638c75 75%, #365d50 100%); box-shadow: inset -24px -30px 70px #193d3233, 0 28px 80px #4f67532b; position: relative; }
-  .art::after { content: ""; position: absolute; inset: 12%; border: 1px solid #ffffff80; border-radius: 50%; transform: rotate(-28deg) scaleX(1.25); }
-footer { border-top: 1px solid #bfc9bd; padding-top: 22px; color: #718077; }
-@media (max-width: 700px) { main { grid-template-columns: 1fr; padding: 65px 0; } .art { max-width: 250px; justify-self: center; } }
-</style>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>LLMAN DAILY · 私人研究日报</title>
+<link rel="icon" href="/assets/mark.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/terrain.js"></script>
+<script defer src="/assets/reader.js"></script>
 </head>
-  <body>
-  <div class="page">
-  <header><span class="brand">llman.xyz</span><span class="tag">A SPACE TO BEGIN</span></header>
-  <main>
-  <section><div class="eyebrow">Hello, world · 001</div><h1>llman.xyz</h1><p>这里从一张空白页开始。<br>内容与方向，留待以后探索。</p></section>
-  <div class="art" aria-hidden="true"></div>
-  </main>
-  <footer><span>LLMAN.XYZ</span><span>COMING INTO VIEW</span></footer>
-  </div>
-  </body>
-  </html>
+<body>
+<header><div class="wrap bar"><a href="#" class="brand"><img src="/assets/mark.svg" alt="">LLMAN <span>DAILY</span></a>
+<nav hidden id="nav"><button data-view="latest">最新一期</button><button data-view="archive">历史归档</button><button data-view="saved">我的收藏</button></nav>
+<div class="actions"><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button><button id="lock" aria-label="锁定并忘记此设备" title="锁定并忘记此设备" hidden></button><span id="seal">私人阅览</span></div></div></header>
+<main class="wrap">
+<div id="edition" hidden></div>
+<section class="hero locked" id="hero">
+<div id="access">
+<div class="eyebrow"><i></i> PRIVATE ARCHIVE</div>
+<h1>私人研究日报</h1>
+<p>用阅读密钥打开你的研究档案。<br>密钥只在这台设备上使用。</p>
+<label class="btn" id="choose" tabindex="0" role="button">选择密钥文件 <span>↗</span><input id="file" type="file" accept=".txt,text/plain" hidden></label>
+<button id="manual">粘贴密钥</button>
+<form id="paste" hidden><input type="password" id="secret" placeholder="输入 64 位阅读密钥" aria-label="阅读密钥" autocomplete="off"><button class="btn">解锁</button></form>
+<label class="remember"><input type="checkbox" id="remember">在此私人设备上记住密钥</label>
+<div id="message" role="status"></div><noscript>需要启用 JavaScript 才能在本机解密。</noscript>
+</div>
+<div id="lead" hidden></div>
+<figure><canvas id="map" role="img" aria-label="分层跨越，交点不连通，示意图"></canvas>
+<div class="mode"><button data-mode="bridge" aria-pressed="true">立交桥</button><button data-mode="flat" aria-pressed="false">平面路口</button></div>
+<div class="north" aria-hidden="true">N<br>▲</div>
+<figcaption><span id="desc" aria-live="polite">分层跨越 · 交点不连通</span><small>FIG. 01　/　合成示意</small></figcaption></figure>
+</section>
+<section id="shelf" hidden>
+<div class="heading"><h2 id="title"></h2><label class="search"><span id="glass"></span><input type="search" id="query" placeholder="搜索全部往期" aria-label="搜索全部往期"></label></div>
+<div class="tabs" id="tags"></div>
+<div id="feed"></div></section>
+<footer><b>LLMAN.XYZ</b><span id="note">私人档案　 /　 浏览器本地解密</span></footer>
+</main>
+<dialog id="reader" aria-labelledby="headline"><div class="toolbar"><button id="close">← 返回目录</button><div><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button><button id="fav" aria-label="收藏文章"></button></div></div><article id="article"></article></dialog>
+</body></html>
