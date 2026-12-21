@@ -102,3 +102,33 @@ footer{font-size:11px;letter-spacing:0}}
 @media(max-width:370px){#edition span:last-child,figcaption small{display:none}.search{padding:6px}#query{width:102px}}
 
 .entry small{max-width:13em}.entry small{overflow-wrap:anywhere;text-wrap:balance}.hero p{text-wrap:pretty}h1,.entry h3{text-wrap:balance}#lead h1 br{display:initial}.noart h1{font-size:clamp(32px,4vw,50px)}
+
+.strip,.results,.labels{display:flex;align-items:center;flex-wrap:wrap}
+.strip{gap:5px;margin-top:18px;padding:5px;background:var(--hint);border-radius:9px;width:fit-content}
+.strip button{font-size:14px;font-weight:600;padding:7px 16px;border-radius:6px}
+.strip b,.tabs em{font:12px "Segoe UI",sans-serif;opacity:.78;margin-left:3px}
+.strip button[aria-pressed=true]{color:var(--paper);background:var(--green)}
+.tabs{flex-wrap:wrap;gap:7px;padding:19px 0 13px}
+.tabs button{padding:4px 12px;font-size:13px}
+.tabs button:disabled{opacity:.4;cursor:default}
+.results{color:var(--muted);font-size:13px;justify-content:space-between;margin-bottom:14px}
+#clear{color:var(--orange)}
+.labels{gap:6px;color:var(--muted);font-size:12px}
+.labels span{padding:2px 8px;background:var(--hint);border-radius:4px;margin-top:10px}
+.meta strong{font-size:11px;border-radius:3px;background:var(--green);color:var(--paper);padding:1px 6px}
+.entry>a>div,.entry>a{min-width:0;overflow-wrap:anywhere}
+.entry>a>div{flex:1}
+#coverage{border-top:1px solid var(--rule);padding:24px 0;color:var(--muted);font-size:14px}
+#coverage summary{cursor:pointer;color:var(--green);font-weight:600}
+#coverage p{max-width:62em;line-height:2;margin-top:1em}
+#shelf:not([hidden])~footer{border-top:1px solid var(--rule)}
+@media(max-width:760px){
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:100%;padding:4px}
+.strip button{padding:6px 0;font-size:12px;white-space:nowrap}
+.strip b{display:block;margin:2px 0 0}
+.tabs{gap:5px;padding:14px 0 11px}
+.tabs button{padding:4px 9px;font-size:12px}
+.tabs em{font-size:11px}
+.entry .meta{gap:7px}.entry .meta span+span{padding-left:7px}
+.results{font-size:12px}.entry .labels{font-size:11px}
+}

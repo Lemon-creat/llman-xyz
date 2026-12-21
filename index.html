@@ -8,9 +8,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>LLMAN DAILY · 私人研究日报</title>
 <link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/style.css?v=2">
 <script defer src="/assets/terrain.js"></script>
-<script defer src="/assets/reader.js"></script>
+<script defer src="/assets/reader.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap bar"><a href="#" class="brand"><img src="/assets/mark.svg" alt="">LLMAN <span>DAILY</span></a>
@@ -37,8 +37,11 @@
 </section>
 <section id="shelf" hidden>
 <div class="heading"><h2 id="title"></h2><label class="search"><span id="glass"></span><input type="search" id="query" placeholder="搜索全部往期" aria-label="搜索全部往期"></label></div>
-<div class="tabs" id="tags"></div>
+<div class="strip" id="strip"></div>
+<div class="tabs" id="tags" aria-label="组合筛选"></div>
+<div class="results"><span id="count" role="status"></span><button id="clear" hidden>清空筛选 ×</button></div>
 <div id="feed"></div></section>
+<details id="coverage" hidden><summary>本期来源与筛选说明</summary><p></p></details>
 <footer><b>LLMAN.XYZ</b><span id="note">私人档案　 /　 浏览器本地解密</span></footer>
 </main>
 <dialog id="reader" aria-labelledby="headline"><div class="toolbar"><button id="close">← 返回目录</button><div><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button><button id="fav" aria-label="收藏文章"></button></div></div><article id="article"></article></dialog>
