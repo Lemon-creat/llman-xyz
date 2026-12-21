@@ -144,7 +144,7 @@ footer{font-size:11px;letter-spacing:0}}
 #board select{background:var(--panel);font:inherit;color:var(--green);border:1px solid var(--rule);padding:6px 10px;border-radius:6px;font-size:14px}
 .rankControls{margin:22px 0 8px}
 .rankControls>span{margin-left:auto;color:var(--muted);font-size:13px}
-#findRepo{background:transparent;border:none;outline:none;min-width:0;width:210px}
+#libSearch,#findRepo{background:transparent;border:none;outline:none;min-width:0;width:210px}
 .fine,.queries{font-size:13px;color:var(--muted);line-height:1.85}
 .queries{margin-top:12px}
 .queries summary{cursor:pointer;color:var(--green)}
@@ -179,9 +179,22 @@ nav{gap:5px;font-size:14px}
 #board{padding:22px 0}.boardTitle{gap:4px}.boardTitle .eyebrow{font-size:10px;letter-spacing:.04em}
 #board select{font-size:12px;padding:6px}
 .strip.ranking{grid-template-columns:repeat(3,1fr)}
-.rankControls{gap:8px}.rankControls>span{margin-left:0}#findRepo{width:141px}
+.rankControls{gap:8px}.rankControls>span{margin-left:0}#libSearch,#findRepo{width:141px}#library #libSearch{flex:1;min-width:0}
 .project{grid-template-columns:24px minmax(0,1fr);gap:8px;padding:16px 0}
 .position{font-size:19px}.repoInfo a{font-size:16px}
 .repoInfo .insight{font-size:15px}.repoInfo p{font-size:13px}.rankSide{grid-column:2;align-items:center;flex-direction:row;justify-content:space-between}
 .guide{padding:16px}.fine,.queries{font-size:12px}
 }
+
+#library{padding:32px 0}
+#library select,#queueOnly{background:var(--panel);font:inherit;color:var(--green);border:1px solid var(--rule);padding:7px 10px;border-radius:6px;font-size:14px}
+#queueOnly[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#libraryRows{margin-top:20px}
+#library .repoInfo>a{display:inline-block;line-height:1.45;margin:5px 0;overflow-wrap:anywhere}
+#article .byline{color:var(--muted);font:14px/1.65 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+.chapters,.extraRead{margin:20px 0;border-block:1px solid var(--rule);padding:12px 0}
+.chapters button,.chapters summary,.extraRead summary{cursor:pointer;color:var(--green);font:15px/1.7 "Microsoft YaHei",sans-serif}
+.chapters button{display:block;text-align:left;padding:8px;width:100%}
+.chapters button:hover{background:var(--hint)}
+#article h3{scroll-margin-top:78px}
+@media(max-width:650px){#library select,#queueOnly{font-size:12px;padding:6px}#library .search{width:100%}nav{gap:3px;font-size:13px}#library{padding:18px 0}}

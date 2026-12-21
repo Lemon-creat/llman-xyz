@@ -52,6 +52,8 @@ function save(a){return '<button class="pin" aria-label="收藏文章" aria-pres
 function title(a){return '<div class="meta"><b>'+esc(a.guide?.kind||a.tag)+'</b><span>'+esc(a.source)+'</span><span>'+mins(a)+'</span></div>'}
 const fieldLabels={
  精读:['研究背景','核心方法','先看哪条证据'],
+ 重点解读:['研究背景','方法拆解','关键证据'],
+ 快览:['要解决的问题','核心思路','值得追问'],
  导读:['问题从哪里来','方法思路','阅读时要核对'],
  项目:['适用场景','从哪里上手','采用条件'],
  工具:['要解决的麻烦','输入与操作','怎么验收'],
@@ -66,7 +68,7 @@ function study(a){
  if(g.trial){
   const t=g.trial;
   s+='<section class="evidence"><h3>读懂关键对照</h3><a class="paperRef" href="'+esc(t[1])+'" rel="noreferrer" target="_blank">'+esc(t[0])+' ↗</a><p>'+esc(t[2])+'</p><div class="table"><table>'+t.slice(3,-2).map((r,i)=>{const c=i?'td':'th';return '<tr>'+r.map(v=>'<'+c+'>'+esc(v)+'</'+c+'>').join('')+'</tr>'}).join('')+'</table></div><p>'+esc(t.at(-2))+'</p><div class="caution"><b>结论边界</b> '+esc(t.at(-1))+'</div></section>';
- }else if(g.kind==='导读')s+='<p class="fine">按论文摘要或已核对片段导读，未做完整实验复核。</p>';
+ }else if(['导读','快览'].includes(g.kind))s+='<p class="fine">按论文摘要或已核对片段导读，未做完整实验复核。</p>';
  else s+='<p class="fine">依据项目资料整理，操作为使用建议，未在本机试跑。</p>';
  return s+'<h3 class="subhead">'+({技能:'结合实例看用法',项目:'项目说明',工作流:'案例复盘',工具:'操作细节'}[g.kind]||'方法与延伸')+'</h3>'
 }
@@ -133,6 +135,28 @@ $('board').onclick=e=>{
  if(b.dataset.watch){const n=b.dataset.watch;if(following.has(n))following.delete(n);else following.add(n);put('watch',JSON.stringify([...following]))}
  board()
 };
+let toRead=new Set(),libDate='',libTopic='',libQuery='',queued=false;
+try{toRead=new Set(JSON.parse(get('queue')||'[]'))}catch{}
+function library(){
+ const from=issues.filter(i=>i.candidates?.length),unique=new Map();
+ for(const i of from)if(!libDate||i.date===libDate)for(const p of i.candidates)if(!unique.has(p.id))unique.set(p.id,{...p,date:i.date});
+ const items=[...unique.values()],topics=[...new Set(items.flatMap(p=>p.hits.map(h=>h[0])))];
+ $('library').innerHTML='<div class="boardTitle"><div><div class="eyebrow">PAPERS　 /　ARXIV</div><h1>候选论文库</h1></div><select aria-label="收录日期" id="libDate"><option value="">全部日期</option>'+from.map(i=>'<option '+(libDate===i.date?'selected':'')+'>'+i.date+'</option>').join('')+'</select></div>'+
+ '<p class="fine">按标题或摘要关键词初筛，未逐篇精读。每期排除已入选正文的论文，跨主题按编号去重。待阅仅保存在此浏览器。</p>'+
+ '<div class="rankControls"><label class="search">'+icon('search')+'<input type="search" id="libSearch" aria-label="查找候选论文" placeholder="论文名、主题或编号" value="'+esc(libQuery)+'"></label><select id="libTopic" aria-label="主题"><option value="">全部主题</option>'+topics.map(t=>'<option value="'+esc(t)+'" '+(t===libTopic?'selected':'')+'>'+esc(t)+' · '+items.filter(p=>p.hits.some(h=>h[0]===t)).length+'</option>').join('')+'</select><button id="queueOnly" aria-pressed="'+queued+'">只看待阅</button><span id="libCount"></span></div><div id="libraryRows"></div>';
+ function draw(){
+  const words=libQuery.trim().toLowerCase().split(/\s+/);
+  const rows=items.filter(p=>(!queued||toRead.has(p.id))&&(!libTopic||p.hits.some(h=>h[0]===libTopic))&&words.every(w=>[p.title,p.id,...p.hits.flat()].join(' ').toLowerCase().includes(w)));
+  $('libCount').textContent=rows.length+' / '+items.length+' 篇';
+  $('libraryRows').innerHTML=rows.map((p,i)=>'<section class="project"><div class="position">'+String(i+1).padStart(2,'0')+'</div><div class="repoInfo"><div class="fine">'+p.date+' 收录　·　arXiv '+esc(p.id)+'</div><a rel="noreferrer" target="_blank" href="https://arxiv.org/abs/'+esc(p.id)+'">'+esc(p.title)+' ↗</a><div class="labels">'+p.hits.map(([label,match])=>'<span>'+esc(label)+' · '+esc(match)+'</span>').join('')+'</div></div><div class="rankSide"><button data-queue="'+esc(p.id)+'" aria-pressed="'+toRead.has(p.id)+'">'+(toRead.has(p.id)?'移出待阅':'＋ 待阅')+'</button></div></section>').join('')||'<p class="empty">'+(queued?'当前范围没有待阅论文。':'没有匹配的候选论文。')+'</p>';
+ }
+ $('libSearch').oninput=e=>{libQuery=e.target.value;draw()};
+ $('libTopic').onchange=e=>{libTopic=e.target.value;draw()};
+ $('libDate').onchange=e=>{libDate=e.target.value;libTopic='';library()};
+ $('queueOnly').onclick=e=>{queued=!queued;e.target.setAttribute('aria-pressed',queued);draw()};
+ $('libraryRows').onclick=e=>{const id=e.target.closest('button')?.dataset.queue;if(!id)return;if(toRead.has(id))toRead.delete(id);else toRead.add(id);put('queue',JSON.stringify([...toRead]));draw()};
+ draw()
+}
 let kind='',scope='all',selected=new Set(),ordered=[];
 function enrich(){
  for(const i of issues){
@@ -144,15 +168,16 @@ function enrich(){
    if(a.guide)a.words+=a.guide.fields.join('').length+(a.guide.trial?.flat().join('').length||0);
    a.tags=[...new Set([a.tag,...(a.labels||i.facets?.[a.slug]||[])])];
    a.priority=picks.indexOf(a.slug);
-   a.search=[a.title,a.slug,a.summary,a.source,a.date,a.guide?.kind,...(a.guide?.fields||[]),...(a.guide?.trial?.flat()||[]),...a.tags,...a.body,...a.links.flat()].join(' ').toLowerCase();
+   a.search=[a.title,a.slug,a.summary,a.source,a.date,a.guide?.byline,a.guide?.kind,...(a.guide?.fields||[]),...(a.guide?.trial?.flat()||[]),...a.tags,...a.body,...a.links.flat()].join(' ').toLowerCase();
   }
  }
 }
 function reset(){kind='';scope='all';selected.clear()}
 function render(){
- const discovering=view==='discover';
- $('board').hidden=!discovering;$('shelf').hidden=discovering;
+ const discovering=view==='discover',inLibrary=view==='library';$('library').hidden=!inLibrary;
+ $('board').hidden=!discovering;$('shelf').hidden=discovering||inLibrary;
  for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('current',b.dataset.view===view);
+ if(inLibrary){$('hero').hidden=$('edition').hidden=$('coverage').hidden=true;library();return}
  if(discovering){$('hero').hidden=$('edition').hidden=$('coverage').hidden=true;board();return}
  const q=$('query').value.trim().toLowerCase(),first=issue.articles[0],home=view==='latest'&&!q;
  const cover=home&&!kind&&!selected.size&&['all','picks'].includes(scope);
@@ -163,16 +188,19 @@ function render(){
  document.querySelector('figure').hidden=issue.date!=='2026-12-21';
  $('hero').classList.toggle('noart',issue.date!=='2026-12-21');
  for(const b of document.querySelectorAll('[data-view]'))b.classList.toggle('current',b.dataset.view===view);
+ const tiers=['精读','重点解读','快览'];
+ const paperCounts=tiers.map(k=>[k,issue.articles.filter(a=>a.guide?.kind===k).length]);
+ $('edition').querySelector('span:last-child').title=paperCounts.map(([k,n])=>k+' '+n).join(' · ');
  $('coverage').hidden=!home||!issue.coverage;
  $('coverage').querySelector('p').textContent=issue.coverage||'';
  const base=view==='saved'?list.filter(a=>book.has(a.id)):view==='archive'||q?list:issue.articles;
  const matches=q?base.filter(a=>q.split(/\s+/).every(t=>a.search.includes(t))):base;
- const modes=[['all','全部信息',()=>true],['picks','精选',a=>a.priority>=0],['papers','论文',a=>a.tags.includes('论文')],['repos','GitHub',a=>a.tags.includes('GitHub')],['skills','Skills',a=>a.tags.includes('Skills')]];
+ const modes=[['all','全部信息',()=>true],['picks','精选',a=>a.priority>=0],['papers','论文',a=>['精读','重点解读','快览','导读'].includes(a.guide?.kind)],['repos','GitHub',a=>a.tags.includes('GitHub')],['skills','Skills',a=>a.tags.includes('Skills')]];
  $('strip').hidden=!home;
  $('strip').innerHTML=modes.map(([id,name,fn])=>'<button data-scope="'+id+'" aria-pressed="'+(scope===id)+'">'+name+' <b>'+matches.filter(fn).length+'</b></button>').join('');
  const chosen=home?matches.filter(modes.find(m=>m[0]===scope)[2]):matches;
  const kinds=Object.keys(fieldLabels).filter(k=>chosen.some(a=>a.guide?.kind===k));
- $('types').innerHTML=kinds.length?'<span>内容类型</span>'+['',...kinds].map(k=>'<button data-kind="'+k+'" aria-pressed="'+(k===kind)+'">'+(k||'不限')+'</button>').join(''):'';
+ $('types').innerHTML=kinds.length?'<span>内容类型</span>'+['',...kinds].map(k=>'<button data-kind="'+k+'" aria-pressed="'+(k===kind)+'">'+((k||'不限')+' '+chosen.filter(a=>!k||a.guide?.kind===k).length)+'</button>').join(''):'';
  const pool=chosen.filter(a=>!kind||a.guide?.kind===kind);
  const labels=[...new Set(pool.flatMap(a=>a.tags))].filter(t=>!home||scope==='all'||scope==='picks'||t!==modes.find(m=>m[0]===scope)[1]);
  const test=a=>[...selected].every(t=>a.tags.includes(t));
@@ -204,8 +232,16 @@ function story(a){
  html+=line.startsWith('### ')?'<h3>'+esc(line.slice(4))+'</h3>':'<p>'+esc(line)+'</p>'
  }
  if(table)html+='</table></div>';
+ if(a.guide?.extend)html='<details class="extraRead"><summary>展开补充说明与例子</summary>'+html+'</details>';
  const pos=ordered.indexOf(a),nxt=pos<0?null:ordered[pos+1];
- $('article').innerHTML='<small>VOL. '+esc(a.num)+'　 /　'+a.date+'</small><h2 id="headline">'+esc(a.title)+'</h2>'+title(a)+'<p class="abstract">'+esc(a.summary)+'</p>'+study(a)+html+'<h3>原文与资料</h3>'+a.links.filter(l=>l[1].startsWith('https://')).map(([l,u])=>'<a class="src" href="'+esc(u)+'" target="_blank" rel="noreferrer">'+esc(l)+' ↗</a>').join('')+(nxt?'<a class="next" href="#read/'+nxt.id+'">下一篇　'+esc(nxt.title)+' →</a>':'<button class="next" id="end">回到目录 ↑</button>');
+ $('article').innerHTML='<small>VOL. '+esc(a.num)+'　 /　'+a.date+'</small><h2 id="headline">'+esc(a.title)+'</h2>'+title(a)+(a.guide?.byline?'<p class="fine byline">'+esc(a.guide.byline)+'</p>':'')+'<p class="abstract">'+esc(a.summary)+'</p>'+study(a)+html+'<h3>原文与资料</h3>'+a.links.filter(l=>l[1].startsWith('https://')).map(([l,u])=>'<a class="src" href="'+esc(u)+'" target="_blank" rel="noreferrer">'+esc(l)+' ↗</a>').join('')+(nxt?'<a class="next" href="#read/'+nxt.id+'">下一篇　'+esc(nxt.title)+' →</a>':'<button class="next" id="end">回到目录 ↑</button>');
+ if(a.guide?.kind==='精读'){
+  const headings=[...$('article').querySelectorAll('h3:not(.subhead)')];
+  const links=document.createElement('details');links.className='chapters';
+  links.innerHTML='<summary>章节导航　·　'+headings.length+' 节</summary>'+headings.map((h,i)=>'<button data-chapter="'+i+'">'+String(i+1).padStart(2,'0')+'　'+esc(h.textContent)+'</button>').join('');
+  links.onclick=e=>{if(e.target.dataset.chapter){links.open=false;headings[+e.target.dataset.chapter].scrollIntoView({block:'start'})}};
+  $('article').querySelector('.abstract').after(links)
+ }
  if($('copyExample'))$('copyExample').onclick=async e=>{try{await navigator.clipboard.writeText(a.guide.fields[1]);e.target.textContent='已复制'}catch{e.target.textContent='请长按示例复制'}};
  if($('end'))$('end').onclick=back;
  savedIcon();zoom(0);if(!d.open)d.showModal();d.scrollTop=0;document.body.classList.add('reading')
@@ -222,7 +258,7 @@ function route(){
  $('reader').close();active=null;document.body.classList.remove('reading');
  if(prev===hash&&$('feed').children.length&&dest!=='discover'){render();return}
  if(dest==='discover') {chart=['topics','new','watch','monthly','weekly'].includes(x)?x:'daily';term='';topic=''}
- prev=hash;view=['archive','saved','discover'].includes(dest)?dest:'latest';
+ prev=hash;view=['archive','saved','discover','library'].includes(dest)?dest:'latest';
  issue=issues.find(it=>dest==='issue'&&it.date===x)||issues[0];
  reset();$('query').value='';render();scrollTo(0,0)
 }
