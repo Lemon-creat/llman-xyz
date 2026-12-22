@@ -8,14 +8,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>LLMAN DAILY · 私人研究日报</title>
 <link rel="icon" href="/assets/mark.svg">
-<link rel="stylesheet" href="/assets/style.css?v=4">
+<link rel="stylesheet" href="/assets/style.css?v=5">
 <script defer src="/assets/terrain.js"></script>
-<script defer src="/assets/reader.js?v=4"></script>
+<link rel="stylesheet" href="/assets/research.css?v=5">
+<script defer src="/assets/diagrams.js?v=5"></script>
+<script defer src="/assets/workspace.js?v=5"></script>
+<script defer src="/assets/discovery.js?v=5"></script>
+<script defer src="/assets/reader.js?v=5"></script>
 </head>
 <body>
 <header><div class="wrap bar"><a href="#" class="brand"><img src="/assets/mark.svg" alt="">LLMAN <span>DAILY</span></a>
-<nav hidden id="nav"><button data-view="latest">最新一期</button><button data-view="library">候选库</button><button data-view="discover">开源发现</button><button data-view="archive">历史归档</button><button data-view="saved">我的收藏</button></nav>
-<div class="actions"><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button><button id="lock" aria-label="锁定并忘记此设备" title="锁定并忘记此设备" hidden></button><span id="seal">私人阅览</span></div></div></header>
+<nav hidden id="nav" aria-label="主导航">
+<button data-view="latest">日报</button><button data-view="topics">研究专题</button><button data-view="library">候选库</button><button data-view="discover">GitHub</button><button data-view="desk">工作台</button>
+</nav>
+<div class="actions"><button id="archiveBtn" data-view="archive" title="历史归档" aria-label="历史归档" hidden></button><button id="lookup" aria-label="搜索全部往期" title="搜索全部往期" hidden></button><button id="theme" aria-label="切换明暗主题" title="切换明暗主题"></button><button id="lock" aria-label="锁定并忘记此设备" title="锁定并忘记此设备" hidden></button><span id="seal">私人阅览</span></div></div></header>
 <main class="wrap">
 <div id="edition" hidden></div>
 <section class="hero locked" id="hero">
@@ -29,23 +35,26 @@
 <label class="remember"><input type="checkbox" id="remember">在此私人设备上记住密钥</label>
 <div id="message" role="status"></div><noscript>需要启用 JavaScript 才能在本机解密。</noscript>
 </div>
-<div id="lead" hidden></div>
+
 <figure><canvas id="map" role="img" aria-label="分层跨越，交点不连通，示意图"></canvas>
 <div class="mode"><button data-mode="bridge" aria-pressed="true">立交桥</button><button data-mode="flat" aria-pressed="false">平面路口</button></div>
 <div class="north" aria-hidden="true">N<br>▲</div>
 <figcaption><span id="desc" aria-live="polite">分层跨越 · 交点不连通</span><small>FIG. 01　/　合成示意</small></figcaption></figure>
 </section>
+<section id="lead" hidden></section>
+<div id="hub" hidden></div>
+<section id="workspace" hidden></section>
 <section id="library" hidden></section>
 <section id="board" hidden></section>
 <section id="shelf" hidden>
 <div class="heading"><h2 id="title"></h2><label class="search"><span id="glass"></span><input type="search" id="query" placeholder="搜索全部往期" aria-label="搜索全部往期"></label></div>
 <div class="strip" id="strip"></div>
-<div id="types"></div>
-<div class="tabs" id="tags" aria-label="组合筛选"></div>
+<details id="filters"><summary id="filterHead">按类型与标签筛选</summary><div id="types"></div>
+<div class="tabs" id="tags" aria-label="组合筛选"></div></details>
 <div class="results"><span id="count" role="status"></span><button id="clear" hidden>清空筛选 ×</button></div>
 <div id="feed"></div></section>
 <details id="coverage" hidden><summary>本期来源与筛选说明</summary><p></p></details>
 <footer><b>LLMAN.XYZ</b><span id="note">私人档案　 /　 浏览器本地解密</span></footer>
 </main>
-<dialog id="reader" aria-labelledby="headline"><div class="toolbar"><button id="close">← 返回目录</button><div><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button><button id="fav" aria-label="收藏文章"></button></div></div><article id="article"></article></dialog>
+<dialog id="reader" aria-labelledby="headline"><div class="toolbar"><button id="close">← 返回</button><span id="pageMark"></span><div><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A+</button><button id="fav" aria-label="收藏文章"></button></div><progress id="readBar" max="100" value="0" aria-label="本篇阅读位置"></progress></div><article id="article"></article></dialog>
 </body></html>
