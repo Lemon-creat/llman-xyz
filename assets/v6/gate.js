@@ -57,7 +57,8 @@ async function archiveClient(key){
   if(!/^[0-9a-f]{16}$/.test(ref))throw Error('\u56fe\u7248\u7d22\u5f15\u65e0\u6548');
   return decode('/assets/v6/'+ref+'.bin');
  };
- return {index,load,snapshot,asset};
+ const audio=()=>decode(path+'audio.bin?ts='+Date.now(),'audio.bin').catch(()=>({version:1,items:{}}));
+ return {index,load,snapshot,asset,audio};
 }
 // Shared non-extractable CryptoKey in the existing device vault.
 if(/^#(?:read|discover|desk|search|saved-old)\//.test(location.hash)||/^#(?:discover|desk|search)$/.test(location.hash)){
@@ -75,10 +76,10 @@ async function unlock(key,stored=false){
   key=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
  }
  const client=await archiveClient(key);
- const [latest,pack]=await Promise.all([client.load(client.index.rows[0]),client.asset('a7a66b6cfca8dbee')]);
+ const [latest,pack]=await Promise.all([client.load(client.index.rows[0]),client.asset('dd0160ff25a4b73c')]);
  if(!stored&&$('remember').checked)await savedKey('set',key).catch(()=>alert('\u6d4f\u89c8\u5668\u672a\u80fd\u4fdd\u5b58\u5bc6\u94a5，\u672c\u6b21\u4ecd\u53ef\u9605\u8bfb。'));
 
- const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/v6/studio.css?v=d043566a579c8a69';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/v6/studio.css?v=bb58881cadaac09f';
  const ready=new Promise((yes,no)=>{css.onload=yes;css.onerror=no});
  css.media='print';document.head.append(css);await ready;
  const lock=async()=>{try{await savedKey('del')}catch{alert('\u8bf7\u5728\u6d4f\u89c8\u5668\u4e2d\u6e05\u9664\u6b64\u7ad9\u70b9\u7684\u6570\u636e。')}location.replace('/')};
