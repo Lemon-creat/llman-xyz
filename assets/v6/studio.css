@@ -40,6 +40,58 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border
 @media(max-width:560px){.readerCompare .paperHead h1{font-size:19px}.readerCompare .paperActions button.action{display:none}.readerCompare .paperActions{margin:10px 0 6px}.readerCompare .paperTabs{margin:5px 0 10px}.readerCompare .viewerBar{gap:2px}.readerCompare .chartHead{gap:5px}.readerCompare .bars{margin-top:9px}.readerCompare .chart p{font-size:13px;margin-top:7px}.readerCompare .paperActions .icon{margin-left:auto;width:26px}.readerCompare .paperActions .action{padding:7px}}
 @media(max-width:380px){.readerCompare .paperActions .action svg:last-child{display:none}}
 
+/* Paper excerpts, reading trails and comparisons */
+.heroZoom,.dailyArt,.parallel,.pairNote,.viewer,.paperLayout article,.trail,.reviewCard,.chart,.bars>div{min-width:0}
+.heroZoom{display:grid;flex:1;place-items:center;background:white;cursor:zoom-in}
+.heroZoom img{max-height:285px;object-fit:contain}
+.heroPhoto .caption{gap:6px;flex-wrap:wrap}
+.feedrow .thumb img{object-fit:contain;background:white}
+.readBadge,.review b{color:var(--good);font-weight:650}
+.readBadge{font-size:11px;letter-spacing:.02em}
+.by,.chartHead,.viewerBar,.sketchCaption{flex-wrap:wrap}
+.chartHead .miniTabs,.steps,.pageNums{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}
+.chartHead .miniTabs button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.steps button,.sketchCaption button,.trail summary{cursor:pointer;color:var(--blue);font-size:13px;line-height:1.6}
+.steps button{padding:7px 10px;border-radius:7px;text-align:left;background:var(--sub);color:var(--copy);border:1px solid var(--rule)}
+.steps button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+#sketchBody,.mathBox,.review{margin-top:14px;background:var(--sub);border-radius:10px;padding:14px;color:var(--copy)}
+.sketch{width:100%;height:auto;display:block;background:#fff;border-radius:6px}
+.sketchCaption{display:flex;gap:6px;justify-content:space-between;margin-top:9px;color:var(--gray);font-size:12px}
+.mathBox{border-left:3px solid var(--blue)}
+.equation{width:100%;overflow:auto;padding:16px 4px;font-size:21px;line-height:1.4}
+.equation math{min-width:max-content;color:var(--ink)}
+#sketchBody p,.mathBox p,.review p{margin:9px 0 0}
+.review,.trail p,.parallel p,.related p{font-size:14px;line-height:1.78;color:var(--copy)}
+.related p{font-size:13px;margin:.3em 0}
+.parallel h2{margin:18px 0;font-size:20px;line-height:1.5}
+.parallel h3{margin:22px 0 6px;font-size:15px;color:var(--blue)}
+.parallel p{margin:6px 0 12px}
+.duet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+.parallel select{display:block;width:100%;margin-top:7px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;border-radius:7px;padding:9px}
+.parallel label,.trail small{font-size:12px;color:var(--gray);font-weight:600}
+.trailStep{display:grid;grid-template-columns:34% 1fr;gap:10px;border-top:1px solid var(--rule);padding:11px 0}
+.trailStep b{color:var(--blue)}
+.trail details{margin-top:12px}
+.trail,.reviewCard{margin-bottom:17px}
+.trail,.reviewCard,.duet,.prose,.paperActions,.paired,.by,.panel,.rowCopy,.person,.paperHead,.chartHead,.feedrow{overflow-wrap:anywhere}
+.scrollTable{max-width:100%;overflow:auto}
+.paired .pageImage img{display:block;width:100%;height:auto}
+@media(max-width:760px){
+ .duet{grid-template-columns:minmax(0,1fr)}
+ .trailStep{grid-template-columns:100%;gap:2px}
+ .steps button{flex:1 1 120px}
+ .viewerBar{height:auto;gap:8px;padding-block:8px}
+ .paperTabs a{white-space:nowrap;gap:3px}
+ .mathBox,#sketchBody{padding:11px}
+ .heroZoom img{max-height:175px}
+}
+@media(max-width:370px){
+ .paperTabs a svg,.reading .topLeft i,.reading .topLeft span{display:none}
+ .paperTabs a{font-size:13px}
+ .viewerBar .pageNums{order:3;width:100%}
+ .topLeft,.topLeft strong{min-width:0;overflow:hidden}
+}
+
 
 .news .miniTabs{display:inline-flex;font-size:14px;max-width:100%;flex-wrap:wrap}
 .news .miniTabs button{padding:7px 14px}

@@ -31,6 +31,40 @@ function savedKey(action,value){
  }
  })
 }
+async function archiveClient(key){
+ async function decode(url,name,hash){
+  const response=await fetch(url,{cache:name==='index.bin'?'no-store':'default'}).catch(()=>null);
+  if(!response?.ok)throw Error('无法读取档案，请检查网络后重试。');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(hash){
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(actual.slice(0,hash.length)!==hash)throw Error('档案校验失败，请刷新重试。');
+  }
+  const params={name:'AES-GCM',iv:bytes.slice(0,12)};
+  if(name)params.additionalData=new TextEncoder().encode('llman/issues/v1/'+name);
+  const raw=await crypto.subtle.decrypt(params,key,bytes.slice(12)).catch(()=>{throw Error('密钥不匹配或档案不完整，请核对后重试。')});
+  return JSON.parse(new TextDecoder().decode(raw));
+ }
+ const path='/issues/v1/';
+ const index=await decode(path+'index.bin?ts='+Date.now(),'index.bin');
+ if(index.version!==1||!index.rows?.length||index.rows[0].date!==index.latest||!/^[a-f0-9]{16}$/.test(index.discoveryHash)||
+  !index.rows.every(({date,hash},i)=>/^\d{4}-\d\d-\d\d$/.test(date)&&(!i||date<index.rows[i-1].date)&&/^[a-f0-9]{64}$/.test(hash)))throw Error('档案目录无效');
+ const load=async({date,hash,count,num})=>{
+  const name=date+'.bin',data=await decode(path+name+'?h='+hash.slice(0,16),name,hash);
+  if(data.date!==date||!data.articles?.length||data.articles.length!==count||data.num!==num)throw Error('期号不符');
+  return data;
+ };
+ const snapshot=async()=>{
+  const data=await decode(path+'discovery.bin?h='+index.discoveryHash,'discovery.bin',index.discoveryHash);
+  if(data.stamp!==index.latest)throw Error('快照日期不符');
+  return data;
+ };
+ const asset=ref=>{
+  if(!/^[0-9a-f]{16}$/.test(ref))throw Error('图版索引无效');
+  return decode('/assets/v6/'+ref+'.bin');
+ };
+ return {index,load,snapshot,asset};
+}
 async function unlock(key,stored=false){
  $('message').textContent='正在打开档案…';
  try{
@@ -39,10 +73,8 @@ async function unlock(key,stored=false){
  if(!/^[a-f\d]{64}$/i.test(key))throw Error('需要 64 位阅读密钥，请重新选择密钥文件。');
  key=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
  }
- let bytes;
- try{const r=await fetch('/library.bin?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error();bytes=new Uint8Array(await r.arrayBuffer())}catch{throw Error('无法读取档案，请检查网络后重试。')}
- const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)).catch(()=>{throw Error('密钥不匹配或档案不完整，请核对后重试。')});
- issues=JSON.parse(new TextDecoder().decode(raw));issue=issues[0];
+ const client=await archiveClient(key);
+ issues=await Promise.all(client.index.rows.map(client.load));issue=issues[0];
  list=issues.flatMap(i=>i.articles.map((a,n)=>Object.assign(a,{id:i.date+'-'+n,n,date:i.date,num:i.num,words:a.body.join('').length})));
  enrich();indexArchive();
  if(!stored&&$('remember').checked)await savedKey('set',key).catch(()=>alert('浏览器未能保存密钥，本次仍可阅读。'));

@@ -25,53 +25,77 @@ function savedKey(action,value){
  }
  })
 }
+async function archiveClient(key){
+ async function decode(url,name,hash){
+  const response=await fetch(url,{cache:name==='index.bin'?'no-store':'default'}).catch(()=>null);
+  if(!response?.ok)throw Error('\u65e0\u6cd5\u8bfb\u53d6\u6863\u6848，\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5。');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(hash){
+   const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(actual.slice(0,hash.length)!==hash)throw Error('\u6863\u6848\u6821\u9a8c\u5931\u8d25，\u8bf7\u5237\u65b0\u91cd\u8bd5。');
+  }
+  const params={name:'AES-GCM',iv:bytes.slice(0,12)};
+  if(name)params.additionalData=new TextEncoder().encode('llman/issues/v1/'+name);
+  const raw=await crypto.subtle.decrypt(params,key,bytes.slice(12)).catch(()=>{throw Error('\u5bc6\u94a5\u4e0d\u5339\u914d\u6216\u6863\u6848\u4e0d\u5b8c\u6574，\u8bf7\u6838\u5bf9\u540e\u91cd\u8bd5。')});
+  return JSON.parse(new TextDecoder().decode(raw));
+ }
+ const path='/issues/v1/';
+ const index=await decode(path+'index.bin?ts='+Date.now(),'index.bin');
+ if(index.version!==1||!index.rows?.length||index.rows[0].date!==index.latest||!/^[a-f0-9]{16}$/.test(index.discoveryHash)||
+  !index.rows.every(({date,hash},i)=>/^\d{4}-\d\d-\d\d$/.test(date)&&(!i||date<index.rows[i-1].date)&&/^[a-f0-9]{64}$/.test(hash)))throw Error('\u6863\u6848\u76ee\u5f55\u65e0\u6548');
+ const load=async({date,hash,count,num})=>{
+  const name=date+'.bin',data=await decode(path+name+'?h='+hash.slice(0,16),name,hash);
+  if(data.date!==date||!data.articles?.length||data.articles.length!==count||data.num!==num)throw Error('\u671f\u53f7\u4e0d\u7b26');
+  return data;
+ };
+ const snapshot=async()=>{
+  const data=await decode(path+'discovery.bin?h='+index.discoveryHash,'discovery.bin',index.discoveryHash);
+  if(data.stamp!==index.latest)throw Error('\u5feb\u7167\u65e5\u671f\u4e0d\u7b26');
+  return data;
+ };
+ const asset=ref=>{
+  if(!/^[0-9a-f]{16}$/.test(ref))throw Error('\u56fe\u7248\u7d22\u5f15\u65e0\u6548');
+  return decode('/assets/v6/'+ref+'.bin');
+ };
+ return {index,load,snapshot,asset};
+}
 // Shared non-extractable CryptoKey in the existing device vault.
-if(/^#(?:read|discover|compare|desk|search|topics|saved-old)\//.test(location.hash)||/^#(?:discover|compare|desk|topics|search)$/.test(location.hash)){
+if(/^#(?:read|discover|desk|search|saved-old)\//.test(location.hash)||/^#(?:discover|desk|search)$/.test(location.hash)){
  location.replace('/classic.html'+location.hash);
 }
 let opening=false;
 async function unlock(key,stored=false){
  if(opening)return;
  opening=true;
- $('message').textContent='正在打开档案…';
+ $('message').textContent='\u6b63\u5728\u6253\u5f00\u6863\u6848…';
  try{
- if(!window.crypto.subtle)throw Error('请使用 HTTPS 打开网站。');
+ if(!window.crypto.subtle)throw Error('\u8bf7\u4f7f\u7528 HTTPS \u6253\u5f00\u7f51\u7ad9。');
  if(!stored){
-  if(!/^[a-f\d]{64}$/i.test(key))throw Error('需要 64 位阅读密钥，请重新选择密钥文件。');
+  if(!/^[a-f\d]{64}$/i.test(key))throw Error('\u9700\u8981 64 \u4f4d\u9605\u8bfb\u5bc6\u94a5，\u8bf7\u91cd\u65b0\u9009\u62e9\u5bc6\u94a5\u6587\u4ef6。');
   key=await crypto.subtle.importKey('raw',Uint8Array.from(key.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt'])
  }
- const decrypt=async(path,archive=false)=>{
-  const response=await fetch(path,{cache:archive?'no-store':'default'}).catch(()=>null);
-  if(!response?.ok)throw Error('无法读取档案，请检查网络后重试。');
-  const bytes=new Uint8Array(await response.arrayBuffer());
-  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)).catch(()=>{throw Error('密钥不匹配或档案不完整，请核对后重试。')});
-  return JSON.parse(new TextDecoder().decode(buf));
- };
- const openAsset=ref=>{
-  if(!/^[0-9a-f]{16}$/.test(ref))throw Error('图版索引无效');
-  return decrypt('/assets/v6/'+ref+'.bin');
- };
- const issues=await decrypt('/library.bin?ts='+Date.now(),true);
- if(!stored&&$('remember').checked)await savedKey('set',key).catch(()=>alert('浏览器未能保存密钥，本次仍可阅读。'));
- const pack=await openAsset('09ca96fe6ebd1431');
- const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/v6/studio.css?v=354a3029614520f9';
+ const client=await archiveClient(key);
+ const [latest,pack]=await Promise.all([client.load(client.index.rows[0]),client.asset('a7a66b6cfca8dbee')]);
+ if(!stored&&$('remember').checked)await savedKey('set',key).catch(()=>alert('\u6d4f\u89c8\u5668\u672a\u80fd\u4fdd\u5b58\u5bc6\u94a5，\u672c\u6b21\u4ecd\u53ef\u9605\u8bfb。'));
+
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/v6/studio.css?v=d043566a579c8a69';
  const ready=new Promise((yes,no)=>{css.onload=yes;css.onerror=no});
  css.media='print';document.head.append(css);await ready;
- const lock=async()=>{try{await savedKey('del')}catch{alert('请在浏览器中清除此站点的数据。')}location.replace('/')};
+ const lock=async()=>{try{await savedKey('del')}catch{alert('\u8bf7\u5728\u6d4f\u89c8\u5668\u4e2d\u6e05\u9664\u6b64\u7ad9\u70b9\u7684\u6570\u636e。')}location.replace('/')};
  document.querySelectorAll('link[rel="stylesheet"]').forEach(el=>{if(el!==css)el.disabled=true});
  css.media='all';
  document.body.className='';
  document.body.innerHTML='<div id="app"></div><dialog id="pop"></dialog><div id="toast" role="status"></div>';
- showStudio(issues,pack,openAsset,lock);
+ await showStudio([latest],pack,client.asset,lock,client);
  }catch(e){
   opening=false;
-  if($('message'))$('message').textContent=e.message||'新版暂不可用，请使用经典版。';
-  else document.body.innerHTML='<main><p>新版未能载入，请刷新重试。</p><a href="/classic.html">使用经典版</a></main>';
+  if($('message'))$('message').textContent=e.message||'\u65b0\u7248\u6682\u4e0d\u53ef\u7528，\u8bf7\u4f7f\u7528\u7ecf\u5178\u7248。';
+  else document.body.innerHTML='<main><p>\u65b0\u7248\u672a\u80fd\u8f7d\u5165，\u8bf7\u5237\u65b0\u91cd\u8bd5。</p><a href="/classic.html">\u4f7f\u7528\u7ecf\u5178\u7248</a></main>';
  }
 }
 
 $('manual').onclick=()=>{$('paste').hidden=!$('paste').hidden;if(!$('paste').hidden)$('secret').focus()};
 $('paste').onsubmit=e=>{e.preventDefault();const s=$('secret').value.trim();$('secret').value='';unlock(s)};
 $('choose').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1024){$('message').textContent='请选择阅读密钥文本文件。';return}unlock((await f.text()).trim())};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1024){$('message').textContent='\u8bf7\u9009\u62e9\u9605\u8bfb\u5bc6\u94a5\u6587\u672c\u6587\u4ef6。';return}unlock((await f.text()).trim())};
 savedKey('get').then(k=>{if(k)unlock(k,true)}).catch(()=>{});
